@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOMI — Get to know ME!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ══════════════════════════════════════════
+       CSS VARIABLES
+    ══════════════════════════════════════════ */
+    :root {
+      --bg:          #060009;
+      --violet:      #9b4dca;
+      --violet-deep: #5c0d7a;
+      --pink:        #ff6eb4;
+      --pink-light:  #ff9fd4;
+      --purple-soft: #c084fc;
+      --glass:       rgba(255,255,255,0.04);
+      --glass-border:rgba(255,255,255,0.10);
+      --text:        #f0e6ff;
+      --text-muted:  #a78bba;
+      --radius:      20px;
+      --radius-sm:   12px;
+    }
+
+    /* ══════════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ══════════════════════════════════════════
+       CANVAS BACKGROUND
+    ══════════════════════════════════════════ */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════════════
+       PARTICLES
+    ══════════════════════════════════════════ */
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      bottom: -10px;
+      border-radius: 50%;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(0) scale(1); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-110vh) scale(0.3); opacity: 0; }
+    }
+
+    /* ══════════════════════════════════════════
+       CUSTOM CURSOR
+    ══════════════════════════════════════════ */
+    #cursorDot {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--pink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+      box-shadow: 0 0 10px var(--pink);
+    }
+
+    #cursorRing {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(192,132,252,0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.2s ease;
+    }
+
+    /* ══════════════════════════════════════════
+       SCREENS
+    ══════════════════════════════════════════ */
+    .screen {
+      display: none;
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .screen.active { display: flex; }
+
+    /* ══════════════════════════════════════════
+       GLASS CARD
+    ══════════════════════════════════════════ */
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 48px 40px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 0 60px rgba(155,77,202,0.12), 0 0 120px rgba(255,110,180,0.05);
+      animation: cardIn 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ══════════════════════════════════════════
+       LANGUAGE SCREEN
+    ══════════════════════════════════════════ */
+    #screen-lang {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .lang-hero {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeDown 0.8s ease forwards;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .lang-hero .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(64px, 12vw, 100px);
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      background: linear-gradient(135deg, var(--purple-soft), var(--pink), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .lang-hero .tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 18px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    .lang-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(20px);
+      padding: 40px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      animation: cardIn 0.7s 0.2s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    .lang-label {
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .lang-btns {
+      display: flex;
+      gap: 16px;
+    }
+
+    .lang-btn {
+      flex: 1;
+      padding: 18px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      cursor: none;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lang-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--violet-deep), var(--violet));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .lang-btn:hover::before,
+    .lang-btn.selected::before { opacity: 1; }
+
+    .lang-btn span { position: relative; z-index: 1; }
+
+    .lang-btn .flag { font-size: 28px; display: block; margin-bottom: 8px; }
+    .lang-btn .name { font-size: 14px; letter-spacing: 0.05em; }
+
+    .lang-btn.selected {
+      border-color: var(--violet);
+      box-shadow: 0 0 20px rgba(155,77,202,0.4);
+    }
+
+    /* ══════════════════════════════════════════
+       LOGIN SCREEN
+    ══════════════════════════════════════════ */
+    .login-greeting {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 8px;
+    }
+
+    .login-subtext {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: 36px;
+      line-height: 1.3;
+    }
+
+    .form-group { margin-bottom: 22px; }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--purple-soft);
+      margin-bottom: 10px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.3s ease;
+      cursor: none;
+    }
+
+    .form-input::placeholder { color: rgba(255,255,255,0.25); }
+
+    .form-input:focus {
+      border-color: var(--violet);
+      background: rgba(155,77,202,0.06);
+      box-shadow: 0 0 0 3px rgba(155,77,202,0.12);
+    }
+
+    .login-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .login-note span { color: var(--pink-light); }
+
+    /* ══════════════════════════════════════════
+       BUTTONS
+    ══════════════════════════════════════════ */
+    .btn-primary {
+      width: 100%;
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: linear-gradient(135deg, var(--violet-deep), var(--violet), var(--pink));
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: none;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 24px rgba(155,77,202,0.35);
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--pink), var(--violet));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(155,77,202,0.5); }
+    .btn-primary:hover::after { opacity: 1; }
+    .btn-primary span { position: relative; z-index: 1; }
+
+    /* ══════════════════════════════════════════
+       WELCOME SCREEN
+    ══════════════════════════════════════════ */
+    #screen-welcome .card { text-align: center; }
+
+    #welcome-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(28px, 5vw, 40px);
+      font-weight: 300;
+      margin-bottom: 6px;
+    }
+
+    #welcome-name .highlight {
+      background: linear-gradient(135deg, var(--purple-soft), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    #welcome-sub {
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 20px;
+    }
+
+    #welcome-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.75;
+      margin-bottom: 36px;
+    }
+
+    .welcome-meta {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 36px;
+    }
+
+    .meta-item { text-align: center; }
+
+    .meta-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      font-weight: 300;
+      background: linear-gradient(135deg, var(--purple-soft), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .meta-lbl {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ══════════════════════════════════════════
+       QUIZ SCREEN
+    ══════════════════════════════════════════ */
+    #screen-quiz {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .quiz-progress-bar {
+      width: 100%;
+      max-width: 520px;
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--violet), var(--pink));
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    #progress-text {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    #question-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(20px);
+      padding: 44px 40px;
+      max-width: 520px;
+      width: 100%;
+      animation: cardEntrance 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-exiting {
+      animation: cardExit 0.35s ease forwards !important;
+    }
+
+    @keyframes cardExit {
+      to { opacity: 0; transform: translateY(-20px) scale(0.97); }
+    }
+
+    #q-number {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 16px;
+    }
+
+    #q-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(20px, 3.5vw, 26px);
+      font-weight: 400;
+      line-height: 1.45;
+      margin-bottom: 30px;
+      color: var(--text);
+    }
+
+    #q-options { display: flex; flex-direction: column; gap: 12px; }
+
+    .q-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      text-align: left;
+      cursor: none;
+      transition: all 0.25s ease;
+      width: 100%;
+    }
+
+    .q-option:hover {
+      border-color: rgba(155,77,202,0.5);
+      background: rgba(155,77,202,0.06);
+      transform: translateX(4px);
+    }
+
+    .q-option.selected {
+      border-color: var(--pink);
+      background: rgba(255,110,180,0.08);
+      box-shadow: 0 0 20px rgba(255,110,180,0.15);
+    }
+
+    .option-letter {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--violet);
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+
+    .q-option.selected .option-letter {
+      background: var(--pink);
+      border-color: var(--pink);
+      color: #fff;
+    }
+
+    .option-text { flex: 1; }
+
+    /* ══════════════════════════════════════════
+       RESULT SCREEN
+    ══════════════════════════════════════════ */
+    #screen-result .card { text-align: center; max-width: 560px; }
+
+    #result-congratz {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 20px;
+    }
+
+    #result-badge {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(64px, 14vw, 96px);
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, var(--purple-soft), var(--pink), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    #result-type-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    #result-type-tagline {
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    #result-desc-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .traits-wrap { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
+
+    .trait-tag {
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(192,132,252,0.25);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--purple-soft);
+    }
+
+    .famous-section { margin-bottom: 28px; }
+
+    .famous-label-text {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .famous-wrap { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+    .famous-tag {
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(255,110,180,0.25);
+      font-size: 12px;
+      color: var(--pink-light);
+    }
+
+    .score-section { margin-bottom: 28px; }
+
+    .score-label-text {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .score-row { margin-bottom: 14px; }
+
+    .score-row-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .score-bar-bg {
+      height: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--violet), var(--pink));
+      border-radius: 99px;
+      transition: width 1s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    /* ══════════════════════════════════════════
+       TOAST
+    ══════════════════════════════════════════ */
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(30, 8, 44, 0.95);
+      border: 1px solid rgba(192,132,252,0.3);
+      color: var(--purple-soft);
+      padding: 14px 28px;
+      border-radius: 99px;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      opacity: 0;
+      transition: all 0.4s ease;
+      z-index: 9000;
+      backdrop-filter: blur(10px);
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ══════════════════════════════════════════
+       ADMIN MODAL
+    ══════════════════════════════════════════ */
+    #admin-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 8000;
+      background: rgba(6,0,9,0.85);
+      backdrop-filter: blur(8px);
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    #admin-modal.show { display: flex; }
+
+    .admin-box {
+      background: #0e0117;
+      border: 1px solid rgba(155,77,202,0.25);
+      border-radius: var(--radius);
+      padding: 40px;
+      width: 100%;
+      max-width: 900px;
+      margin: auto;
+      animation: cardIn 0.4s ease forwards;
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .admin-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 300;
+      color: var(--text);
+    }
+
+    .admin-title span { color: var(--violet); }
+
+    .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn-sm {
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      cursor: none;
+      transition: all 0.25s ease;
+    }
+
+    .btn-sm:hover { background: var(--glass); border-color: var(--violet); }
+    .btn-sm.danger:hover { border-color: #ff4466; color: #ff4466; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    tr:hover td { background: var(--glass); }
+
+    .no-data {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 40px !important;
+    }
+
+    .admin-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .admin-close:hover { border-color: var(--pink); color: var(--pink); }
+
+    /* ══════════════════════════════════════════
+       ADMIN TRIGGER (hidden button bottom-right)
+    ══════════════════════════════════════════ */
+    #admin-trigger {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 500;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(155,77,202,0.2);
+      background: rgba(6,0,9,0.7);
+      color: rgba(155,77,202,0.4);
+      font-size: 18px;
+      cursor: none;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    #admin-trigger:hover {
+      border-color: var(--violet);
+      color: var(--violet);
+      box-shadow: 0 0 20px rgba(155,77,202,0.3);
+    }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media (max-width: 600px) {
+      .card, #question-card, .lang-card { padding: 32px 24px; }
+      .lang-btns { flex-direction: column; }
+      .welcome-meta { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background -->
+  <canvas id="bg-canvas"></canvas>
+  <div id="particles"></div>
+
+  <!-- Custom Cursor -->
+  <div id="cursorDot"></div>
+  <div id="cursorRing"></div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- Admin Trigger -->
+  <button id="admin-trigger" onclick="openAdmin()" title="Admin">✦</button>
+
+  <!-- ════════════════════════════
+       SCREEN 1: LANGUAGE SELECT
+  ════════════════════════════ -->
+  <div id="screen-lang" class="screen active">
+    <div class="lang-hero">
+      <div class="logo">NOMI</div>
+      <div class="tagline">Get to know ME! Which one i'am?</div>
+    </div>
+    <div class="lang-card">
+      <div class="lang-label">Choose your language / Pilih bahasa</div>
+      <div class="lang-btns">
+        <button class="lang-btn" onclick="chooseLang('en')">
+          <span class="flag">🇬🇧</span>
+          <span class="name">English</span>
+        </button>
+        <button class="lang-btn" onclick="chooseLang('id')">
+          <span class="flag">🇮🇩</span>
+          <span class="name">Indonesia</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       SCREEN 2: LOGIN
+  ════════════════════════════ -->
+  <div id="screen-login" class="screen">
+    <div class="card">
+      <div id="login-greeting" class="login-greeting">Before we begin...</div>
+      <div id="login-subtext" class="login-subtext">Let the universe know who you are ✦</div>
+
+      <div class="form-group">
+        <label id="label-name" class="form-label">✦ What should we call you?</label>
+        <input id="input-name" class="form-input" type="text" placeholder="Your name..." />
+      </div>
+
+      <div class="form-group">
+        <label id="label-email" class="form-label">✦ May I know your Gmail?</label>
+        <input id="input-email" class="form-input" type="email" placeholder="yourname@gmail.com..." />
+      </div>
+
+      <button class="btn-primary" onclick="submitLogin()">
+        <span id="login-btn-text">Continue ✦</span>
+      </button>
+
+      <div id="login-note" class="login-note">Your data is stored <span>privately</span> &amp; never shared</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       SCREEN 3: WELCOME
+  ════════════════════════════ -->
+  <div id="screen-welcome" class="screen">
+    <div class="card">
+      <div id="welcome-name" style="font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,40px);font-weight:300;margin-bottom:6px;"></div>
+      <div id="welcome-sub" style="font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:var(--violet);margin-bottom:20px;"></div>
+      <div id="welcome-desc" style="font-size:15px;color:var(--text-muted);line-height:1.75;margin-bottom:36px;"></div>
+
+      <div class="welcome-meta">
+        <div class="meta-item">
+          <div class="meta-num">15</div>
+          <div id="meta-q" class="meta-lbl">Questions</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-num">16</div>
+          <div id="meta-t" class="meta-lbl">Types</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-num">5</div>
+          <div id="meta-m" class="meta-lbl">Minutes</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="startQuiz()">
+        <span id="start-btn-label">Begin the Journey</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       SCREEN 4: QUIZ
+  ════════════════════════════ -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-progress-bar">
+      <div id="progress-fill" style="width:0%"></div>
+    </div>
+    <div id="progress-text" style="font-size:12px;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:28px;text-align:center;"></div>
+
+    <div id="question-card">
+      <div id="q-number"></div>
+      <div id="q-text"></div>
+      <div id="q-options"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       SCREEN 5: RESULT
+  ════════════════════════════ -->
+  <div id="screen-result" class="screen">
+    <div class="card">
+      <div id="result-congratz"></div>
+      <div id="result-badge"></div>
+      <div id="result-type-name"></div>
+      <div id="result-type-tagline"></div>
+      <div id="result-desc-text"></div>
+
+      <div class="traits-wrap" id="result-traits"></div>
+
+      <div class="famous-section">
+        <div id="famous-label" class="famous-label-text">Famous People Like You</div>
+        <div class="famous-wrap" id="famous-list"></div>
+      </div>
+
+      <div class="score-section">
+        <div id="score-label" class="score-label-text">Your Dimension Scores</div>
+        <div id="score-rows"></div>
+      </div>
+
+      <button class="btn-primary" onclick="finishQuiz()">
+        <span id="finish-btn-text">✦ Finish</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       ADMIN MODAL
+  ════════════════════════════ -->
+  <div id="admin-modal" style="position:relative;">
+    <div class="admin-box" style="position:relative;">
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+      <div class="admin-header">
+        <div class="admin-title">✦ NOMI <span>Player Data</span></div>
+        <div class="admin-actions">
+          <button class="btn-sm" onclick="exportCSV()">Export CSV</button>
+          <button class="btn-sm" onclick="exportExcelHTML()">Export Excel</button>
+          <button class="btn-sm danger" onclick="clearData()">Clear Data</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Name</th>
+              <th>Gmail</th>
+              <th>MBTI</th>
+              <th>Type Name</th>
+              <th>Date</th>
+              <th>Language</th>
+            </tr>
+          </thead>
+          <tbody id="admin-tbody">
+            <tr><td colspan="7" class="no-data">No data yet — play the quiz first!</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       JAVASCRIPT
+  ════════════════════════════ -->
+  <script>
+/* ══════════════════════════════════════════════════
+   NOMI — Get to know ME!
+   script.js
+══════════════════════════════════════════════════ */
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let lang = 'en';
+let userName = '';
+let userEmail = '';
+let currentQ = 0;
+let answers = [];
+let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+let playerData = JSON.parse(localStorage.getItem('nomi_data') || '[]');
+
+// ═══════════════════════════════════════
+// TRANSLATIONS
+// ═══════════════════════════════════════
+const T = {
+  en: {
+    loginGreeting: 'Before we begin...',
+    loginSubtext: 'Let the universe know who you are \u2726',
+    labelName: '\u2726 What should we call you?',
+    labelEmail: '\u2726 May I know your Gmail?',
+    placeholderName: 'Your name...',
+    placeholderEmail: 'yourname@gmail.com...',
+    loginBtn: 'Continue \u2726',
+    loginNote: 'Your data is stored privately & never shared',
+    welcomeSub: "Get to know ME! Which one i'am?",
+    welcomeDesc: 'Embark on a mystical journey into the depths of your soul. Answer 15 questions honestly, and let the cosmos reveal your true personality archetype.',
+    metaQ: 'Questions',
+    metaT: 'Types',
+    metaM: 'Minutes',
+    startBtn: 'Begin the Journey',
+    progressOf: 'of',
+    questionLabel: 'Question',
+    resultCongratz: '\u2726 Your type is revealed \u2726',
+    famousLabel: 'Famous People Like You',
+    scoreLabel: 'Your Dimension Scores',
+    finishBtn: '\u2726 Finish',
+    errName: '\u2726 Please enter your name',
+    errEmail: '\u2726 Please enter a valid Gmail address',
+    toastSaved: '\u2726 Your result has been saved'
+  },
+  id: {
+    loginGreeting: 'Sebelum kita mulai...',
+    loginSubtext: 'Biarkan semesta mengenalmu \u2726',
+    labelName: '\u2726 Boleh kami kenalmu sebagai?',
+    labelEmail: '\u2726 Boleh kami tahu Gmail kamu?',
+    placeholderName: 'Nama kamu...',
+    placeholderEmail: 'namakamu@gmail.com...',
+    loginBtn: 'Lanjutkan \u2726',
+    loginNote: 'Data kamu tersimpan dengan aman & tidak dibagikan',
+    welcomeSub: 'Kenali AKU! Siapakah aku?',
+    welcomeDesc: 'Mulailah perjalanan mistis ke kedalaman jiwamu. Jawab 15 pertanyaan dengan jujur, dan biarkan kosmos mengungkap arketipe kepribadian sejatimu.',
+    metaQ: 'Pertanyaan',
+    metaT: 'Tipe',
+    metaM: 'Menit',
+    startBtn: 'Mulai Perjalanan',
+    progressOf: 'dari',
+    questionLabel: 'Pertanyaan',
+    resultCongratz: '\u2726 Tipe mu telah terungkap \u2726',
+    famousLabel: 'Orang Terkenal Seperti Kamu',
+    scoreLabel: 'Skor Dimensi Kamu',
+    finishBtn: '\u2726 Selesai',
+    errName: '\u2726 Mohon masukkan namamu',
+    errEmail: '\u2726 Mohon masukkan Gmail yang valid',
+    toastSaved: '\u2726 Hasilmu telah disimpan'
+  }
+};
+
+// ═══════════════════════════════════════
+// QUESTIONS
+// ═══════════════════════════════════════
+const questions = {
+  en: [
+    { text: "At a social gathering, you tend to...", opts: [{ text: "Mingle freely and meet new people \u2014 energy flows from the crowd", key: 'E' }, { text: "Stick to a few close friends or find a quiet corner to recharge", key: 'I' }] },
+    { text: "When making plans, you prefer...", opts: [{ text: "Having a clear structure and detailed schedule in place", key: 'J' }, { text: "Keeping things flexible and going with the flow", key: 'P' }] },
+    { text: "When solving a problem, you rely more on...", opts: [{ text: "Facts, data, and what you can directly observe", key: 'S' }, { text: "Intuition, patterns, and future possibilities", key: 'N' }] },
+    { text: "When a friend comes to you upset, you first...", opts: [{ text: "Help them analyze the situation logically and find a solution", key: 'T' }, { text: "Listen, validate their feelings, and offer emotional support", key: 'F' }] },
+    { text: "Your ideal weekend looks like...", opts: [{ text: "Going out \u2014 events, parties, exploring new places with people", key: 'E' }, { text: "Staying in \u2014 a cozy book, a movie, or a personal project", key: 'I' }] },
+    { text: "You describe yourself as someone who is more...", opts: [{ text: "Realistic and practical \u2014 focus on what works right now", key: 'S' }, { text: "Imaginative and visionary \u2014 always thinking of what could be", key: 'N' }] },
+    { text: "In a debate or disagreement, you value...", opts: [{ text: "Being logically correct and getting to the truth, even if it stings", key: 'T' }, { text: "Keeping harmony and making sure everyone feels respected", key: 'F' }] },
+    { text: "Your workspace or room tends to be...", opts: [{ text: "Organized and tidy \u2014 everything has its place", key: 'J' }, { text: "A beautiful chaos \u2014 creative mess that makes sense to you", key: 'P' }] },
+    { text: "After a long day of socializing, you feel...", opts: [{ text: "Energized! You love being around people and thrive on connection", key: 'E' }, { text: "Drained and in need of quiet solo time to restore yourself", key: 'I' }] },
+    { text: "When learning something new, you prefer...", opts: [{ text: "Hands-on experience and step-by-step instructions", key: 'S' }, { text: "Understanding the big picture and underlying concepts first", key: 'N' }] },
+    { text: "When making decisions, you tend to...", opts: [{ text: "Weigh pros and cons objectively and choose the most logical option", key: 'T' }, { text: "Consider how it affects people and trust your gut feeling", key: 'F' }] },
+    { text: "You feel most satisfied when your day has...", opts: [{ text: "Been productive \u2014 tasks checked off, goals achieved, clear progress", key: 'J' }, { text: "Been spontaneous \u2014 unexpected adventures, new experiences, freedom", key: 'P' }] },
+    { text: "Your friends would most likely describe you as...", opts: [{ text: "The life of the party \u2014 outgoing, talkative, and fun", key: 'E' }, { text: "Thoughtful and deep \u2014 someone who listens and understands", key: 'I' }] },
+    { text: "When reading or watching something, you're drawn to...", opts: [{ text: "Stories grounded in reality \u2014 true events, concrete details, facts", key: 'S' }, { text: "Stories with deep meanings, symbolism, and imaginative worlds", key: 'N' }] },
+    { text: "At the end of the day, you feel best knowing...", opts: [{ text: "Everything is planned, settled, and under control", key: 'J' }, { text: "You're free to change direction anytime \u2014 options are open", key: 'P' }] }
+  ],
+  id: [
+    { text: "Di sebuah pertemuan sosial, kamu cenderung...", opts: [{ text: "Berbaur bebas dan bertemu orang baru \u2014 energimu mengalir dari keramaian", key: 'E' }, { text: "Tetap bersama teman dekat atau mencari sudut tenang untuk mengisi ulang energi", key: 'I' }] },
+    { text: "Saat membuat rencana, kamu lebih suka...", opts: [{ text: "Memiliki struktur yang jelas dan jadwal terperinci", key: 'J' }, { text: "Tetap fleksibel dan mengikuti alur yang ada", key: 'P' }] },
+    { text: "Saat memecahkan masalah, kamu lebih mengandalkan...", opts: [{ text: "Fakta, data, dan apa yang bisa langsung diamati", key: 'S' }, { text: "Intuisi, pola, dan kemungkinan di masa depan", key: 'N' }] },
+    { text: "Ketika teman datang kepadamu dengan masalah, kamu pertama kali...", opts: [{ text: "Membantu menganalisis situasi secara logis dan menemukan solusi", key: 'T' }, { text: "Mendengarkan, memvalidasi perasaan mereka, dan memberikan dukungan emosional", key: 'F' }] },
+    { text: "Akhir pekan idealmu terlihat seperti...", opts: [{ text: "Keluar \u2014 acara, pesta, menjelajahi tempat baru bersama orang-orang", key: 'E' }, { text: "Tinggal di rumah \u2014 buku nyaman, film, atau proyek pribadi", key: 'I' }] },
+    { text: "Kamu menggambarkan dirimu sebagai seseorang yang lebih...", opts: [{ text: "Realistis dan praktis \u2014 fokus pada apa yang berhasil sekarang", key: 'S' }, { text: "Imajinatif dan visioner \u2014 selalu memikirkan apa yang mungkin terjadi", key: 'N' }] },
+    { text: "Dalam debat atau perselisihan, kamu menghargai...", opts: [{ text: "Benar secara logis dan mencapai kebenaran, meski menyakitkan", key: 'T' }, { text: "Menjaga keharmonisan dan memastikan semua orang merasa dihormati", key: 'F' }] },
+    { text: "Ruang kerja atau kamarmu cenderung...", opts: [{ text: "Teratur dan rapi \u2014 semuanya ada tempatnya", key: 'J' }, { text: "Kekacauan indah \u2014 kekacauan kreatif yang masuk akal bagimu", key: 'P' }] },
+    { text: "Setelah hari yang panjang bersosialisasi, kamu merasa...", opts: [{ text: "Berenergi! Kamu suka berada di sekitar orang dan berkembang melalui koneksi", key: 'E' }, { text: "Lelah dan butuh waktu tenang sendiri untuk memulihkan diri", key: 'I' }] },
+    { text: "Saat mempelajari sesuatu yang baru, kamu lebih suka...", opts: [{ text: "Pengalaman langsung dan instruksi langkah demi langkah", key: 'S' }, { text: "Memahami gambaran besar dan konsep dasar terlebih dahulu", key: 'N' }] },
+    { text: "Saat membuat keputusan, kamu cenderung...", opts: [{ text: "Menimbang pro dan kontra secara objektif dan memilih opsi paling logis", key: 'T' }, { text: "Mempertimbangkan dampaknya pada orang lain dan mempercayai instingmu", key: 'F' }] },
+    { text: "Kamu merasa paling puas ketika harimu...", opts: [{ text: "Produktif \u2014 tugas selesai, tujuan tercapai, kemajuan yang jelas", key: 'J' }, { text: "Spontan \u2014 petualangan tak terduga, pengalaman baru, kebebasan", key: 'P' }] },
+    { text: "Teman-temanmu paling mungkin menggambarkanmu sebagai...", opts: [{ text: "Jiwa pesta \u2014 supel, banyak bicara, dan menyenangkan", key: 'E' }, { text: "Bijaksana dan dalam \u2014 seseorang yang mendengarkan dan memahami", key: 'I' }] },
+    { text: "Saat membaca atau menonton sesuatu, kamu tertarik pada...", opts: [{ text: "Cerita yang berakar di realita \u2014 peristiwa nyata, detail konkret, fakta", key: 'S' }, { text: "Cerita dengan makna mendalam, simbolisme, dan dunia imajinatif", key: 'N' }] },
+    { text: "Di penghujung hari, kamu merasa terbaik ketika mengetahui...", opts: [{ text: "Segalanya sudah direncanakan, diselesaikan, dan terkendali", key: 'J' }, { text: "Kamu bebas mengubah arah kapan saja \u2014 pilihan tetap terbuka", key: 'P' }] }
+  ]
+};
+
+// ═══════════════════════════════════════
+// MBTI DATA
+// ═══════════════════════════════════════
+const mbtiData = {
+  INTJ: { name: { en: 'The Architect', id: 'Sang Arsitek' }, tagline: { en: 'Strategic, Determined, Independent', id: 'Strategis, Bertekad, Mandiri' }, desc: { en: 'INTJs are the masterminds of the personality world. Rare and intellectually powerful, they see the world as a chessboard and themselves as grandmasters. Driven by an insatiable thirst for knowledge, they build intricate systems and long-term visions that others struggle to comprehend.', id: 'INTJ adalah para mastermind dunia kepribadian. Langka dan berkuasa secara intelektual, mereka melihat dunia seperti papan catur dengan diri mereka sebagai grandmaster. Didorong oleh dahaga pengetahuan yang tak terpuaskan, mereka membangun sistem rumit dan visi jangka panjang.' }, traits: ['Strategic', 'Logical', 'Independent', 'Determined', 'High Standards'], famous: ['Elon Musk', 'Christopher Nolan', 'Nikola Tesla', 'Friedrich Nietzsche'] },
+  INTP: { name: { en: 'The Logician', id: 'Sang Logikus' }, tagline: { en: 'Innovative, Curious, Logical', id: 'Inovatif, Penasaran, Logis' }, desc: { en: "INTPs are the universe's natural philosophers. With a mind that never stops questioning, they dive deep into theories, ideas, and abstract concepts. They're the quiet geniuses who can crack complex puzzles while daydreaming \u2014 and their insights often change the world.", id: 'INTP adalah filsuf alami semesta. Dengan pikiran yang tak henti bertanya, mereka menyelami teori, ide, dan konsep abstrak. Mereka adalah jenius pendiam yang bisa memecahkan teka-teki kompleks sambil melamun \u2014 dan wawasan mereka sering mengubah dunia.' }, traits: ['Analytical', 'Philosophical', 'Objective', 'Creative', 'Absent-minded'], famous: ['Albert Einstein', 'Bill Gates', 'Charles Darwin', 'Rene Descartes'] },
+  ENTJ: { name: { en: 'The Commander', id: 'Sang Komandan' }, tagline: { en: 'Bold, Ambitious, Strong-willed', id: 'Berani, Ambisius, Berkemauan Kuat' }, desc: { en: 'ENTJs are born leaders who never see impossibility \u2014 only challenges to conquer. Charismatic and driven, they excel at rallying people behind a vision and executing plans with military precision.', id: 'ENTJ adalah pemimpin lahir yang tidak pernah melihat kemustahilan \u2014 hanya tantangan untuk ditaklukkan. Karismatik dan penuh tekad, mereka unggul dalam mengumpulkan orang di balik visi dan menjalankan rencana dengan presisi.' }, traits: ['Leadership', 'Strategic', 'Confident', 'Decisive', 'Efficient'], famous: ['Steve Jobs', 'Margaret Thatcher', 'Napoleon Bonaparte', 'Gordon Ramsay'] },
+  ENTP: { name: { en: 'The Debater', id: 'Sang Debater' }, tagline: { en: 'Smart, Curious, Energetic', id: 'Cerdas, Penasaran, Energetik' }, desc: { en: 'ENTPs thrive on intellectual combat and love to challenge any idea just to see where it leads. Brilliant and restless, they are idea machines who see possibilities everywhere. They delight in flipping conventions upside down.', id: 'ENTP berkembang dalam pertarungan intelektual dan suka menantang ide apa pun untuk melihat ke mana arahnya. Jenius dan gelisah, mereka adalah mesin ide yang melihat kemungkinan di mana-mana.' }, traits: ['Witty', 'Innovative', 'Charismatic', 'Argumentative', 'Quick Thinker'], famous: ['Leonardo da Vinci', 'Mark Twain', 'Tom Hanks', 'Celine Dion'] },
+  INFJ: { name: { en: 'The Advocate', id: 'Sang Advokat' }, tagline: { en: 'Inspiring, Visionary, Empathetic', id: 'Menginspirasi, Visioner, Empatik' }, desc: { en: 'INFJs are the rarest of all personality types \u2014 a beautiful paradox of deep empathy and iron will. They carry a profound sense of purpose, quietly changing the world through their vision, values, and unwavering commitment to what they believe is right.', id: 'INFJ adalah tipe kepribadian paling langka \u2014 paradoks indah antara empati mendalam dan tekad besi. Mereka membawa rasa tujuan yang mendalam, diam-diam mengubah dunia melalui visi dan nilai-nilai mereka.' }, traits: ['Empathetic', 'Visionary', 'Principled', 'Compassionate', 'Private'], famous: ['Martin Luther King Jr.', 'Oprah Winfrey', 'Mahatma Gandhi', 'Taylor Swift'] },
+  INFP: { name: { en: 'The Mediator', id: 'Sang Mediator' }, tagline: { en: 'Poetic, Kind, Idealistic', id: 'Puitis, Baik Hati, Idealis' }, desc: { en: 'INFPs are dreamers with the heart of a warrior. Gentle on the outside but burning with passionate convictions within, they seek a life that aligns with their deepest values. Creative and empathetic, they see the beauty in everything and everyone.', id: 'INFP adalah pemimpi dengan hati seorang pejuang. Lembut di luar tetapi membara dengan keyakinan kuat di dalam, mereka mencari kehidupan yang selaras dengan nilai-nilai terdalam mereka.' }, traits: ['Empathetic', 'Creative', 'Idealistic', 'Open-minded', 'Passionate'], famous: ['William Shakespeare', 'Bjork', 'Johnny Depp', 'Audrey Hepburn'] },
+  ENFJ: { name: { en: 'The Protagonist', id: 'Sang Protagonis' }, tagline: { en: 'Charismatic, Inspiring, Natural Leader', id: 'Karismatik, Menginspirasi, Pemimpin Alami' }, desc: { en: "ENFJs are the world's natural mentors and champions. With an extraordinary ability to understand people's potential, they dedicate themselves to helping others grow and flourish. Warm, inspiring, and relentlessly optimistic.", id: 'ENFJ adalah mentor dan juara alami dunia. Dengan kemampuan luar biasa memahami potensi orang, mereka mendedikasikan diri untuk membantu orang lain tumbuh dan berkembang.' }, traits: ['Charismatic', 'Empathetic', 'Reliable', 'Passionate', 'Natural Leader'], famous: ['Barack Obama', 'Oprah Winfrey', 'Emma Stone', 'Ben Affleck'] },
+  ENFP: { name: { en: 'The Campaigner', id: 'Sang Aktivis' }, tagline: { en: 'Enthusiastic, Creative, Free-spirited', id: 'Antusias, Kreatif, Bebas Jiwa' }, desc: { en: 'ENFPs are the fireworks of the personality world \u2014 explosive, colorful, and impossible to ignore. They see connections where others see walls, and their enthusiasm is genuinely infectious. Every new person they meet is a fascinating mystery.', id: 'ENFP adalah kembang api dunia kepribadian \u2014 meledak, berwarna, dan tidak mungkin diabaikan. Mereka melihat koneksi di mana orang lain melihat tembok, dan antusiasme mereka sungguh menular.' }, traits: ['Enthusiastic', 'Creative', 'Sociable', 'Optimistic', 'Independent'], famous: ['Robin Williams', 'Miley Cyrus', 'Will Smith', 'Quentin Tarantino'] },
+  ISTJ: { name: { en: 'The Logistician', id: 'Sang Logistikus' }, tagline: { en: 'Responsible, Thorough, Dependable', id: 'Bertanggung Jawab, Teliti, Dapat Diandalkan' }, desc: { en: 'ISTJs are the bedrock of civilization \u2014 reliable, honest, and unwavering in their principles. They bring order to chaos and value tradition, duty, and integrity above all. When an ISTJ commits to something, it gets done. Always.', id: 'ISTJ adalah fondasi peradaban \u2014 andal, jujur, dan teguh dalam prinsip mereka. Mereka membawa keteraturan ke dalam kekacauan dan menghargai tradisi, tugas, dan integritas di atas segalanya.' }, traits: ['Reliable', 'Organized', 'Loyal', 'Hardworking', 'Traditional'], famous: ['George Washington', 'Natalie Portman', 'Jeff Bezos', 'Angela Merkel'] },
+  ISFJ: { name: { en: 'The Defender', id: 'Sang Pembela' }, tagline: { en: 'Warm, Caring, Protective', id: 'Hangat, Peduli, Protektif' }, desc: { en: 'ISFJs are the quiet heroes of the world \u2014 always behind the scenes, making sure everyone around them is cared for and comfortable. Loyal beyond measure and with an extraordinary memory for personal details.', id: 'ISFJ adalah pahlawan pendiam dunia \u2014 selalu di balik layar, memastikan semua orang di sekitar mereka dirawat dan nyaman. Setia tak tertandingi dengan memori luar biasa untuk detail personal.' }, traits: ['Caring', 'Loyal', 'Observant', 'Hardworking', 'Patient'], famous: ['Mother Teresa', 'Kate Middleton', 'Vin Diesel', 'Aretha Franklin'] },
+  ESTJ: { name: { en: 'The Executive', id: 'Sang Eksekutif' }, tagline: { en: 'Organized, Dedicated, Dignified', id: 'Terorganisir, Berdedikasi, Bermartabat' }, desc: { en: 'ESTJs are the guardians of order and tradition. Clear-headed and decisive, they love organizing people and resources to achieve goals. When something needs to get done right, ESTJs are the ones who make it happen.', id: 'ESTJ adalah penjaga ketertiban dan tradisi. Berpikiran jernih dan tegas, mereka suka mengatur orang dan sumber daya untuk mencapai tujuan. Ketika sesuatu perlu diselesaikan dengan benar, ESTJ-lah yang mewujudkannya.' }, traits: ['Organized', 'Assertive', 'Reliable', 'Traditional', 'Direct'], famous: ['Judge Judy', 'Michelle Obama', 'Sonia Sotomayor', 'Frank Sinatra'] },
+  ESFJ: { name: { en: 'The Consul', id: 'Sang Konsul' }, tagline: { en: 'Caring, Social, Popular', id: 'Peduli, Sosial, Populer' }, desc: { en: 'ESFJs are the social glue that holds communities together. Warmhearted and giving, they thrive when the people around them are happy. They have an extraordinary ability to sense what others need and make everyone feel included.', id: 'ESFJ adalah perekat sosial yang mengikat komunitas. Hangat hati dan suka memberi, mereka berkembang ketika orang-orang di sekitar mereka bahagia. Mereka memiliki kemampuan luar biasa untuk merasakan apa yang orang lain butuhkan.' }, traits: ['Caring', 'Loyal', 'Sociable', 'Sensitive', 'Warm'], famous: ['Taylor Swift', 'Bill Clinton', 'Jennifer Garner', 'Elton John'] },
+  ISTP: { name: { en: 'The Virtuoso', id: 'Sang Virtuoso' }, tagline: { en: 'Bold, Practical, Experimental', id: 'Berani, Praktis, Eksperimental' }, desc: { en: 'ISTPs are the ultimate problem-solving craftsmen \u2014 cool under pressure, endlessly curious about how things work, and extraordinarily skilled. They live in the moment, respond to crises with ice-cold calm, and find joy in taking things apart.', id: 'ISTP adalah pengrajin pemecah masalah sejati \u2014 tenang di bawah tekanan, selalu ingin tahu tentang cara kerja sesuatu, dan sangat terampil. Mereka hidup di momen saat ini dengan ketenangan yang sempurna.' }, traits: ['Practical', 'Calm', 'Independent', 'Adventurous', 'Observant'], famous: ['Clint Eastwood', 'Scarlett Johansson', 'Tom Cruise', 'Milla Jovovich'] },
+  ISFP: { name: { en: 'The Adventurer', id: 'Sang Petualang' }, tagline: { en: 'Flexible, Charming, Sensitive', id: 'Fleksibel, Menawan, Sensitif' }, desc: { en: 'ISFPs are the living, breathing embodiment of art. Quietly dazzling and deeply in tune with their senses, they experience the world in rich technicolor while others see in black and white. Gentle and free-spirited.', id: 'ISFP adalah perwujudan hidup dan bernapas dari seni. Memukau secara halus dan sangat selaras dengan indra mereka, mereka mengalami dunia dalam warna yang kaya sementara yang lain hanya melihat hitam dan putih.' }, traits: ['Creative', 'Sensitive', 'Kind', 'Spontaneous', 'Aesthetic'], famous: ['Michael Jackson', 'Britney Spears', 'David Beckham', 'Frida Kahlo'] },
+  ESTP: { name: { en: 'The Entrepreneur', id: 'Sang Entrepreneur' }, tagline: { en: 'Smart, Energetic, Perceptive', id: 'Cerdas, Energetik, Perseptif' }, desc: { en: 'ESTPs are the ultimate action heroes of the personality world. They leap before they look \u2014 and somehow always land on their feet. With razor-sharp perception and natural magnetism, they excel in any situation requiring quick thinking.', id: 'ESTP adalah pahlawan aksi sejati dari dunia kepribadian. Mereka melompat sebelum melihat \u2014 dan entah bagaimana selalu mendarat dengan mulus. Dengan persepsi tajam dan magnetisme alami.' }, traits: ['Bold', 'Perceptive', 'Direct', 'Sociable', 'Action-oriented'], famous: ['Donald Trump', 'Madonna', 'Eddie Murphy', 'Bruce Willis'] },
+  ESFP: { name: { en: 'The Entertainer', id: 'Sang Entertainer' }, tagline: { en: 'Spontaneous, Energetic, Fun-loving', id: 'Spontan, Energetik, Cinta Bersenang-senang' }, desc: { en: 'ESFPs are pure, distilled joy made flesh. They throw themselves completely into the present moment, lighting up every room with infectious laughter and genuine enthusiasm. They live for experience and make others feel alive.', id: 'ESFP adalah kegembiraan murni yang diwujudkan. Mereka melemparkan diri sepenuhnya ke momen saat ini, menerangi setiap ruangan dengan tawa menular dan antusiasme tulus.' }, traits: ['Fun-loving', 'Sociable', 'Spontaneous', 'Optimistic', 'Energetic'], famous: ['Elvis Presley', 'Marilyn Monroe', 'Miley Cyrus', 'Jamie Oliver'] }
+};
+
+// ═══════════════════════════════════════
+// CANVAS BACKGROUND
+// ═══════════════════════════════════════
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, orbs = [];
+
+function resizeCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+class Orb {
+  constructor() { this.reset(true); }
+  reset(init) {
+    this.x = Math.random() * W;
+    this.y = init ? Math.random() * H : H + 100;
+    this.r = 60 + Math.random() * 180;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = -0.1 - Math.random() * 0.2;
+    this.alpha = 0.03 + Math.random() * 0.08;
+    var colors = [[155,77,202],[255,110,180],[192,132,252],[92,13,122]];
+    this.color = colors[Math.floor(Math.random() * colors.length)];
+  }
+  draw() {
+    var grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.r);
+    grad.addColorStop(0, 'rgba('+this.color[0]+','+this.color[1]+','+this.color[2]+','+this.alpha+')');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.y < -this.r * 2) this.reset(false);
+  }
+}
+
+function initOrbs() {
+  orbs = [];
+  for (var i = 0; i < 12; i++) orbs.push(new Orb());
+}
+
+function animateBg() {
+  ctx.fillStyle = '#060009';
+  ctx.fillRect(0, 0, W, H);
+  orbs.forEach(function(o) { o.update(); o.draw(); });
+  requestAnimationFrame(animateBg);
+}
+
+// ═══════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════
+function createParticles() {
+  var container = document.getElementById('particles');
+  container.innerHTML = '';
+  for (var i = 0; i < 40; i++) {
+    var p = document.createElement('div');
+    p.className = 'particle';
+    var size = 1 + Math.random() * 3;
+    var isPink = Math.random() > 0.5;
+    p.style.cssText = [
+      'left:' + (Math.random() * 100) + '%',
+      'width:' + size + 'px',
+      'height:' + size + 'px',
+      'background:' + (isPink ? 'rgba(255,110,180,0.7)' : 'rgba(192,132,252,0.7)'),
+      'animation-duration:' + (10 + Math.random() * 20) + 's',
+      'animation-delay:' + (Math.random() * -20) + 's',
+      'box-shadow:0 0 ' + (size * 2) + 'px ' + (isPink ? 'rgba(255,110,180,0.9)' : 'rgba(192,132,252,0.9)')
+    ].join(';');
+    container.appendChild(p);
+  }
+}
+
+// ═══════════════════════════════════════
+// CUSTOM CURSOR
+// ═══════════════════════════════════════
+var dot = document.getElementById('cursorDot');
+var ring = document.getElementById('cursorRing');
+var mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', function(e) {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px';
+  dot.style.top = my + 'px';
+});
+
+function animateCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+
+document.addEventListener('mousedown', function() {
+  dot.style.transform = 'translate(-50%,-50%) scale(2)';
+  ring.style.transform = 'translate(-50%,-50%) scale(0.5)';
+});
+document.addEventListener('mouseup', function() {
+  dot.style.transform = 'translate(-50%,-50%) scale(1)';
+  ring.style.transform = 'translate(-50%,-50%) scale(1)';
+});
+
+// ═══════════════════════════════════════
+// SCREEN MANAGER
+// ═══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function showToast(msg, duration) {
+  if (!duration) duration = 2800;
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, duration);
+}
+
+// ═══════════════════════════════════════
+// LANGUAGE SELECTION
+// ═══════════════════════════════════════
+function chooseLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(function(b) { b.classList.remove('selected'); });
+  document.querySelectorAll('.lang-btn').forEach(function(b) {
+    if ((l === 'en' && b.textContent.indexOf('English') !== -1) ||
+        (l === 'id' && b.textContent.indexOf('Indonesia') !== -1)) {
+      b.classList.add('selected');
+    }
+  });
+  setTimeout(function() { applyLangToLogin(); showScreen('screen-login'); }, 400);
+}
+
+function applyLangToLogin() {
+  var t = T[lang];
+  document.getElementById('login-greeting').textContent = t.loginGreeting;
+  document.getElementById('login-subtext').textContent = t.loginSubtext;
+  document.getElementById('label-name').textContent = t.labelName;
+  document.getElementById('label-email').textContent = t.labelEmail;
+  document.getElementById('input-name').placeholder = t.placeholderName;
+  document.getElementById('input-email').placeholder = t.placeholderEmail;
+  document.getElementById('login-btn-text').textContent = t.loginBtn;
+  document.getElementById('login-note').innerHTML = t.loginNote.replace('privately', '<span>privately</span>').replace('aman', '<span>aman</span>');
+}
+
+// ═══════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════
+function submitLogin() {
+  var name = document.getElementById('input-name').value.trim();
+  var email = document.getElementById('input-email').value.trim();
+  var t = T[lang];
+  if (!name) { showToast(t.errName); return; }
+  if (!email || !email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) { showToast(t.errEmail); return; }
+  userName = name;
+  userEmail = email;
+  var wt = T[lang];
+  document.getElementById('welcome-name').innerHTML = (lang === 'en' ? 'Welcome, ' : 'Selamat datang, ') + '<span class="highlight">' + name + '</span>';
+  document.getElementById('welcome-sub').textContent = wt.welcomeSub;
+  document.getElementById('welcome-desc').textContent = wt.welcomeDesc;
+  document.getElementById('meta-q').textContent = wt.metaQ;
+  document.getElementById('meta-t').textContent = wt.metaT;
+  document.getElementById('meta-m').textContent = wt.metaM;
+  document.getElementById('start-btn-label').textContent = wt.startBtn;
+  showScreen('screen-welcome');
+}
+
+// ═══════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════
+function startQuiz() {
+  currentQ = 0; answers = [];
+  scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var qs = questions[lang];
+  var q = qs[currentQ];
+  var t = T[lang];
+  var total = qs.length;
+  document.getElementById('progress-text').textContent = t.questionLabel + ' ' + (currentQ + 1) + ' ' + t.progressOf + ' ' + total;
+  document.getElementById('progress-fill').style.width = ((currentQ / total) * 100) + '%';
+  var num = String(currentQ + 1).padStart(2, '0');
+  document.getElementById('q-number').textContent = t.questionLabel + ' ' + num;
+  document.getElementById('q-text').textContent = q.text;
+  var optionsEl = document.getElementById('q-options');
+  optionsEl.innerHTML = '';
+  q.opts.forEach(function(opt, i) {
+    var btn = document.createElement('button');
+    btn.className = 'q-option';
+    btn.innerHTML = '<div class="option-letter">' + String.fromCharCode(65 + i) + '</div><div class="option-text">' + opt.text + '</div>';
+    (function(key, b) { b.addEventListener('click', function() { selectAnswer(key, b); }); })(opt.key, btn);
+    optionsEl.appendChild(btn);
+  });
+  var card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  void card.offsetHeight;
+  card.style.animation = 'cardEntrance 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+}
+
+function selectAnswer(key, btn) {
+  document.querySelectorAll('.q-option').forEach(function(o) { o.classList.remove('selected'); });
+  btn.classList.add('selected');
+  scores[key]++;
+  answers.push(key);
+  setTimeout(function() {
+    var card = document.getElementById('question-card');
+    card.classList.add('card-exiting');
+    setTimeout(function() {
+      card.classList.remove('card-exiting');
+      currentQ++;
+      var qs = questions[lang];
+      if (currentQ < qs.length) { renderQuestion(); } else { showResult(); }
+    }, 400);
+  }, 350);
+}
+
+// ═══════════════════════════════════════
+// RESULT
+// ═══════════════════════════════════════
+function getMBTI() {
+  var ei = scores.E >= scores.I ? 'E' : 'I';
+  var sn = scores.S >= scores.N ? 'S' : 'N';
+  var tf = scores.T >= scores.F ? 'T' : 'F';
+  var jp = scores.J >= scores.P ? 'J' : 'P';
+  return ei + sn + tf + jp;
+}
+
+function showResult() {
+  var type = getMBTI();
+  var data = mbtiData[type];
+  var t = T[lang];
+  document.getElementById('result-badge').textContent = type;
+  document.getElementById('result-congratz').textContent = t.resultCongratz;
+  document.getElementById('result-type-name').textContent = data.name[lang];
+  document.getElementById('result-type-tagline').textContent = data.tagline[lang];
+  document.getElementById('result-desc-text').textContent = data.desc[lang];
+  document.getElementById('famous-label').textContent = t.famousLabel;
+  document.getElementById('score-label').textContent = t.scoreLabel;
+  document.getElementById('finish-btn-text').textContent = t.finishBtn;
+  document.getElementById('result-traits').innerHTML = data.traits.map(function(tr) { return '<span class="trait-tag">' + tr + '</span>'; }).join('');
+  document.getElementById('famous-list').innerHTML = data.famous.map(function(f) { return '<span class="famous-tag">' + f + '</span>'; }).join('');
+  var eTotal = scores.E + scores.I || 1;
+  var sTotal = scores.S + scores.N || 1;
+  var tTotal = scores.T + scores.F || 1;
+  var jTotal = scores.J + scores.P || 1;
+  var dims = [
+    { left: 'E', right: 'I', val: Math.round((scores.E / eTotal) * 100) },
+    { left: 'S', right: 'N', val: Math.round((scores.S / sTotal) * 100) },
+    { left: 'T', right: 'F', val: Math.round((scores.T / tTotal) * 100) },
+    { left: 'J', right: 'P', val: Math.round((scores.J / jTotal) * 100) }
+  ];
+  document.getElementById('score-rows').innerHTML = dims.map(function(d) {
+    return '<div class="score-row"><div class="score-row-label"><span>' + d.left + ' ' + d.val + '%</span><span>' + d.right + ' ' + (100 - d.val) + '%</span></div><div class="score-bar-bg"><div class="score-bar-fill" style="width:0%" data-target="' + d.val + '%"></div></div></div>';
+  }).join('');
+  showScreen('screen-result');
+  setTimeout(function() {
+    document.querySelectorAll('.score-bar-fill').forEach(function(bar) { bar.style.width = bar.getAttribute('data-target'); });
+  }, 300);
+  savePlayerData(type, data.name[lang]);
+}
+
+// ═══════════════════════════════════════
+// SAVE DATA — Google Sheets
+// ═══════════════════════════════════════
+
+// ⚠️ GANTI URL INI dengan URL deployment Google Apps Script kamu
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxSXCsUfEl0q-gBqJiXpgGJb_50R821HrJ1Kat3L3Z_57dN8EEL0NCqXWhZwnUO_1NuNQ/exec';
+
+function savePlayerData(type, typeName) {
+  var entry = {
+    id: Date.now(),
+    name: userName,
+    email: userEmail,
+    mbti: type,
+    typeName: typeName,
+    language: lang === 'en' ? 'English' : 'Indonesia',
+    date: new Date().toLocaleString()
+  };
+  playerData.push(entry);
+  localStorage.setItem('nomi_data', JSON.stringify(playerData));
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(entry)
+  })
+  .then(function() { setTimeout(function() { showToast(T[lang].toastSaved); }, 1000); })
+  .catch(function(err) {
+    console.error('Gagal kirim ke Sheets:', err);
+    setTimeout(function() { showToast(T[lang].toastSaved); }, 1000);
+  });
+}
+
+// ═══════════════════════════════════════
+// FINISH
+// ═══════════════════════════════════════
+function finishQuiz() {
+  document.getElementById('input-name').value = '';
+  document.getElementById('input-email').value = '';
+  scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+  answers = []; currentQ = 0;
+  showScreen('screen-lang');
+}
+
+// ═══════════════════════════════════════
+// ADMIN / DATA VIEWER
+// ═══════════════════════════════════════
+function openAdmin() {
+  renderAdminTable();
+  document.getElementById('admin-modal').classList.add('show');
+}
+
+function closeAdmin() {
+  document.getElementById('admin-modal').classList.remove('show');
+}
+
+function renderAdminTable() {
+  var tbody = document.getElementById('admin-tbody');
+  if (!playerData.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="no-data">No data yet \u2014 play the quiz first!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = playerData.map(function(d, i) {
+    return '<tr><td>' + (i+1) + '</td><td><strong style="color:var(--pink-light)">' + d.name + '</strong></td><td>' + d.email + '</td><td><strong style="color:var(--violet)">' + d.mbti + '</strong></td><td>' + d.typeName + '</td><td>' + d.date + '</td><td>' + d.language + '</td></tr>';
+  }).join('');
+}
+
+function exportCSV() {
+  if (!playerData.length) { showToast('No data to export!'); return; }
+  var headers = ['No','Name','Gmail','MBTI Type','Type Name','Date','Language'];
+  var rows = playerData.map(function(d, i) { return [i+1,'"'+d.name+'"','"'+d.email+'"',d.mbti,'"'+d.typeName+'"','"'+d.date+'"',d.language].join(','); });
+  var csv = [headers.join(',')].concat(rows).join('\n');
+  downloadFile('NOMI_PlayerData.csv', 'text/csv;charset=utf-8;', csv);
+}
+
+function exportExcelHTML() {
+  if (!playerData.length) { showToast('No data to export!'); return; }
+  var rows = playerData.map(function(d, i) { return '<tr><td>'+(i+1)+'</td><td class="name">'+d.name+'</td><td>'+d.email+'</td><td class="mbti">'+d.mbti+'</td><td>'+d.typeName+'</td><td>'+d.date+'</td><td>'+d.language+'</td></tr>'; }).join('');
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>body{font-family:Calibri,Arial;}table{border-collapse:collapse;width:100%;}th{background:#5c0d7a;color:white;padding:10px 14px;font-size:12px;letter-spacing:1px;text-align:left;}td{padding:8px 14px;border-bottom:1px solid #e8d5ff;font-size:13px;}tr:nth-child(even) td{background:#f9f0ff;}.mbti{font-weight:bold;color:#9b4dca;}.name{color:#c050e0;font-weight:600;}h2{color:#5c0d7a;font-family:Calibri;}.sub{color:#9b4dca;font-style:italic;}</style></head><body><h2>\u2726 NOMI \u2014 Player Data</h2><p class="sub">Get to know ME! Which one i\'am?</p><p style="color:#888;font-size:12px">Exported: '+new Date().toLocaleString()+'</p><br><table><tr><th>No</th><th>Name</th><th>Gmail</th><th>MBTI</th><th>Type Name</th><th>Date</th><th>Language</th></tr>'+rows+'</table><br><p style="color:#ccc;font-size:11px">Total: '+playerData.length+' player(s)</p></body></html>';
+  downloadFile('NOMI_PlayerData.xls', 'application/vnd.ms-excel', html);
+}
+
+function downloadFile(filename, type, content) {
+  var blob = new Blob([content], { type: type });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('\u2726 File downloaded!');
+}
+
+function clearData() {
+  if (confirm('Clear all player data? This cannot be undone.')) {
+    playerData = [];
+    localStorage.removeItem('nomi_data');
+    renderAdminTable();
+    showToast('\u2726 Data cleared');
+  }
+}
+
+// ═══════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    var loginScreen = document.getElementById('screen-login');
+    if (loginScreen.classList.contains('active')) submitLogin();
+  }
+  if (e.key === 'Escape') closeAdmin();
+});
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+window.addEventListener('resize', function() { resizeCanvas(); initOrbs(); });
+resizeCanvas();
+initOrbs();
+animateBg();
+createParticles();
+animateCursor();
+  </script>
+</body>
+</html>
